@@ -4,6 +4,9 @@ import { DEFAULT_AVATAR } from "../lib/defaults";
 import { createPost } from "../services/posts";
 import PhotoPicker, { MAX_PHOTOS } from "./PhotoPicker";
 
+
+
+
 export default function Composer() {
   const { user } = useAuth();
   const [text, setText] = useState("");
