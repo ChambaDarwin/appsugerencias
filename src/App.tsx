@@ -29,7 +29,8 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      // Opción A: BrowserRouter con basename
+<BrowserRouter basename="/appsugerencias">
         <Gate />
       </BrowserRouter>
     </AuthProvider>
