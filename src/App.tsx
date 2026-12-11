@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Feed from "./pages/Feed";
 import Login from "./pages/Login";
@@ -29,10 +29,9 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      // Opción A: BrowserRouter con basename
-<BrowserRouter basename="/appsugerencias">
+      <HashRouter>
         <Gate />
-      </BrowserRouter>
+      </HashRouter>
     </AuthProvider>
   );
 }
