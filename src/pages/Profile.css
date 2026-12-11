@@ -1,0 +1,114 @@
+.pf-page { min-height: 100vh; background: #fff; color: #1f2937; }
+
+.pf-top {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+.pf-top a { text-decoration: none; color: #1d4ed8; font-weight: 600; }
+
+.pf-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  text-align: center;
+}
+
+.pf-avatar-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+}
+
+.pf-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  display: block;
+}
+
+.pf-camera {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pf-camera:hover { background: #1e40af; }
+.pf-camera:disabled { opacity: .7; }
+
+.pf-spinner-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-name { margin: 18px 0 8px; font-size: 1.6rem; color: #111827; word-break: break-word; }
+
+.pf-role {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #d1d5db;
+  color: #4b5563;
+}
+.pf-role.admin { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+.pf-hint { margin: 16px 0 0; font-size: 14px; color: #6b7280; }
+.pf-msg { margin: 12px 0 0; font-size: 14px; }
+.pf-msg.ok { color: #15803d; }
+.pf-msg.err { color: #dc2626; }
+
+.pf-info { margin: 28px 0 0; border-top: 1px solid #e5e7eb; text-align: left; }
+.pf-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 2px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 15px;
+}
+.pf-row span:first-child { color: #6b7280; flex-shrink: 0; }
+.pf-row span:last-child { text-align: right; word-break: break-all; font-weight: 500; }
+
+.pf-actions { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+.pf-actions button { width: 100%; margin: 0; padding: 12px; border-radius: 10px; font-weight: 600; }
+
+.pf-primary {
+  display: block;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.pf-primary:hover { background: #1e40af; }
+
+.pf-logout { color: #dc2626; border-color: #fecaca; background: #fff; }
+.pf-logout:hover { background: #fef2f2; }
+
+@media (max-width: 520px) {
+  .pf-avatar-wrap { width: 120px; height: 120px; }
+}
