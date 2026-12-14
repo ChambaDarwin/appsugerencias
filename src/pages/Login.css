@@ -1,11 +1,12 @@
 .lg-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background: #fff;
   color: #1f2937;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 20px;
+  padding: clamp(12px, 3vh, 32px) 20px;
 }
 
 .lg-content {
@@ -15,8 +16,8 @@
 }
 
 .lg-brand {
-  margin: 0 0 28px;
-  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  margin: 0 0 clamp(10px, 2.4vh, 24px);
+  font-size: clamp(1rem, 2.6vh, 1.5rem);
   font-weight: 800;
   letter-spacing: .5px;
   text-transform: uppercase;
@@ -24,31 +25,36 @@
 }
 
 .lg-title {
-  margin: 0 0 14px;
-  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  margin: 0 0 clamp(8px, 1.6vh, 14px);
+  font-size: clamp(1.6rem, 5.2vh, 2.6rem);
   line-height: 1.15;
   color: #111827;
 }
 
 .lg-lead {
-  margin: 0 0 20px;
-  font-size: clamp(1.05rem, 3.2vw, 1.2rem);
-  line-height: 1.6;
+  margin: 0 0 clamp(8px, 1.8vh, 18px);
+  font-size: clamp(.9rem, 2.3vh, 1.15rem);
+  line-height: 1.5;
   color: #374151;
+  text-align: justify;
+  hyphens: auto;
 }
 
 .lg-text {
-  margin: 0 0 16px;
-  font-size: 1rem;
-  line-height: 1.7;
+  margin: 0 0 clamp(6px, 1.4vh, 14px);
+  font-size: clamp(.85rem, 2.1vh, 1rem);
+  line-height: 1.5;
   color: #6b7280;
+  text-align: justify;
+  hyphens: auto;
 }
-
 .lg-text strong { color: #111827; }
 
-.lg-actions { margin-top: 32px; }
+.lg-actions { margin-top: clamp(14px, 3vh, 30px); }
 
+/* ---------- Botón principal ---------- */
 .lg-google {
+  position: relative;
   width: 100%;
   max-width: 340px;
   margin: 0 auto;
@@ -56,22 +62,49 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
-  background: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-  transition: box-shadow .15s, transform .05s;
+  padding: clamp(12px, 2vh, 16px) 18px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(29, 78, 216, .35);
+  animation: lg-pulse 2s infinite;
+  transition: transform .15s, box-shadow .15s;
 }
-.lg-google:hover { background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
+.lg-google:hover {
+  background: linear-gradient(135deg, #1e40af, #1d4ed8);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(29, 78, 216, .45);
+  animation: none;
+}
 .lg-google:active { transform: scale(.98); }
-.lg-google:disabled { opacity: .6; }
+.lg-google:disabled { opacity: .7; animation: none; cursor: wait; }
 
-.lg-error { margin: 14px 0 0; color: #dc2626; font-size: 14px; }
-
-@media (max-width: 520px) {
-  .lg-page { align-items: flex-start; padding-top: 48px; }
-  .lg-actions { margin-top: 28px; }
+.lg-g {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.lg-arrow { font-size: 1.3rem; transition: transform .15s; }
+.lg-google:hover .lg-arrow { transform: translateX(5px); }
+
+@keyframes lg-pulse {
+  0%   { box-shadow: 0 8px 20px rgba(29, 78, 216, .35), 0 0 0 0 rgba(37, 99, 235, .5); }
+  70%  { box-shadow: 0 8px 20px rgba(29, 78, 216, .35), 0 0 0 14px rgba(37, 99, 235, 0); }
+  100% { box-shadow: 0 8px 20px rgba(29, 78, 216, .35), 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-google { animation: none; }
+}
+
+.lg-error { margin: 12px 0 0; color: #dc2626; font-size: 14px; }

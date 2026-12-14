@@ -30,30 +30,34 @@ export default function Login() {
     }
   };
 
-  return (
+    return (
     <div className="lg-page">
       <main className="lg-content">
         <h2 className="lg-brand">Consorcio Constru Escalón</h2>
 
-        <h1 className="lg-title">Un espacio hecho para la comunidad</h1>
+        <h1 className="lg-title">¡Tu voz cuenta!</h1>
         <p className="lg-lead">
-          Aquí tu voz cuenta. Comparte tus sugerencias y quejas, comenta y conversa con tus vecinos.
+          Comparte tus sugerencias, quejas y opiniones. Comenta y reacciona a las publicaciones de
+          la comunidad.
         </p>
         <p className="lg-text">
-          Este es un espacio <strong>destinado a la comunidad</strong>, donde cualquier persona puede
-          publicar, comentar las publicaciones de los demás y reaccionar con un toque. El consorcio
-          también participa y publica avisos con la insignia <strong>ADMIN</strong>, para que sepas que
-          es una voz oficial.
+          Para participar, presiona «<strong>Continuar con Google</strong>» e inicia sesión.
         </p>
         <p className="lg-text">
-          Para mantener el espacio ordenado, las publicaciones se eliminan automáticamente a las{" "}
-          <strong>24 horas</strong>. Escribe con respeto: aquí nos escuchamos entre todos.
+          Reconoce los comunicados oficiales mediante la insignia <strong>ADMIN</strong>.
+        </p>
+        <p className="lg-text">
+          <strong>Importante:</strong> Las publicaciones se eliminan automáticamente después de{" "}
+          <strong>24 horas</strong>. ¡Participa con respeto!
         </p>
 
         <div className="lg-actions">
-          <button className="lg-google" onClick={enter} disabled={busy}>
-            <GoogleLogo />
-            {busy ? "Conectando…" : "Entrar con Google"}
+                   <button className="lg-google" onClick={enter} disabled={busy}>
+            <span className="lg-g">
+              <GoogleLogo />
+            </span>
+            <span>{busy ? "Conectando…" : "Continuar con Google"}</span>
+            <span className="lg-arrow" aria-hidden="true">→</span>
           </button>
           {error && <p className="lg-error">{error}</p>}
         </div>
