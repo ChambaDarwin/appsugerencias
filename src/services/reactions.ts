@@ -4,6 +4,7 @@ import {
 import { db } from "../lib/firebase";
 import type { AppUser, PostRef, Reaction, ReactionType } from "../types";
 import { notifyReaction, removeReactionNotification } from "./notifications";
+import { avisar } from "./push";
 
 const col = (postId: string) => collection(db, "posts", postId, "reactions");
 
@@ -17,6 +18,7 @@ export async function setReaction(post: PostRef, user: AppUser, type: ReactionTy
     isAdmin: user.role === "admin",
     createdAt: Timestamp.now(),
   });
+  avisar("reaccion", post.id);
   await notifyReaction(post, user, type);
 }
 

@@ -6,6 +6,7 @@ import {
   deleteNotifications, markAllNotificationsRead, subscribeMyNotifications,
 } from "../services/notifications";
 import { subscribePosts } from "../services/posts";
+import { registrarDispositivo } from "../services/push";
 import type { AppNotification, AppUser, Post, ReactionType } from "../types";
 
 export interface NotificationItem {
@@ -38,6 +39,8 @@ async function showSystemNotification(title: string, body: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const options = { body, icon: `${import.meta.env.BASE_URL}favicon.svg` };
   const reg = await getRegistration();
+  // Si este dispositivo ya recibe push, no se muestra el aviso dos veces
+  if (await reg?.pushManager?.getSubscription()) return;
   if (reg) {
     try {
       await reg.showNotification(title, options);
@@ -75,6 +78,11 @@ export function useNotifications(user: AppUser) {
   const firstPersonal = useRef(true);
   const knownPosts = useRef<Set<string> | null>(null);
   const lastSeenMs = user.lastSeenAt?.toMillis() ?? 0;
+
+  // Con el permiso concedido, registra este dispositivo para recibir push
+  useEffect(() => {
+    registrarDispositivo().catch((e) => console.warn("[push]", e));
+  }, [user.uid, permission]);
 
   // Avisos personales: reacciones, comentarios y respuestas
   useEffect(() => {

@@ -97,7 +97,7 @@ export default function NotificationBell() {
 
           {supported && permission === "default" && (
             <div className="nt-perm">
-              Activa los avisos para enterarte aunque tengas esta pestaña en segundo plano.
+              Activa los avisos para enterarte aunque la app esté cerrada.
               <button onClick={requestPermission}>Activar avisos</button>
             </div>
           )}

@@ -5,6 +5,7 @@ import {
 import { db } from "../lib/firebase";
 import type { AppUser, Comment, PostRef } from "../types";
 import { notifyComment } from "./notifications";
+import { avisar } from "./push";
 
 const col = (postId: string) => collection(db, "posts", postId, "comments");
 
@@ -24,6 +25,7 @@ export async function addComment(
     isAdmin: user.role === "admin",
     createdAt: Timestamp.now(),
   });
+  avisar("comentario", post.id, ref.id);
   await notifyComment(post, user, text, parent);
   return ref;
 }

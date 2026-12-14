@@ -1,15 +1,19 @@
-// Service worker mínimo: permite mostrar avisos del sistema (también en celulares)
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Service worker: recibe los avisos aunque la app esté cerrada.
+self.addEventListener("push", (event) => {
+  const datos = event.data ? event.data.json() : {};
+  event.waitUntil(
+    self.registration.showNotification(datos.titulo || "Proyecto Escalón 1", {
+      body: datos.cuerpo || "",
+      icon: "/icono-192.png",
+    }),
+  );
+});
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const client of list) {
-        if ("focus" in client) return client.focus();
-      }
-      return self.clients.openWindow(self.registration.scope);
-    })
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) =>
+      ventanas.length ? ventanas[0].focus() : self.clients.openWindow("/"),
+    ),
   );
 });

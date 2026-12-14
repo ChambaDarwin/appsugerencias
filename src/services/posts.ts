@@ -5,6 +5,7 @@ import {
 import { db } from "../lib/firebase";
 import type { AppUser, Post, PostImage } from "../types";
 import { deletePostImages, uploadPostImages } from "./storage";
+import { avisar } from "./push";
 
 const postsCol = collection(db, "posts");
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -12,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function createPost(user: AppUser, body: string, files: File[]) {
   const images = await uploadPostImages(user.uid, files);
   try {
-    return await addDoc(postsCol, {
+    const ref = await addDoc(postsCol, {
       body,
       images,
       isAdmin: user.role === "admin",
@@ -22,6 +23,8 @@ export async function createPost(user: AppUser, body: string, files: File[]) {
       createdAt: Timestamp.now(),
       expiresAt: Timestamp.fromMillis(Date.now() + DAY_MS),
     });
+    avisar("publicacion", ref.id);
+    return ref;
   } catch (e) {
     await deletePostImages(images.map((i) => i.path));
     throw e;

@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db, googleProvider } from "../lib/firebase";
 import type { AppUser } from "../types";
+import { quitarDispositivo } from "../services/push";
 
 
 interface Ctx {
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithPopup(auth, googleProvider);
   };
   const logout = async () => {
+    await quitarDispositivo().catch((e) => console.warn("[push]", e));
     await signOut(auth);
   };
 
