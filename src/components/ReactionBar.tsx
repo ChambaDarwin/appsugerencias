@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { REACTIONS, REACTION_COLOR, REACTION_ICON } from "../lib/reactions";
 import { removeReaction, setReaction, subscribeReactions } from "../services/reactions";
-import type { Reaction, ReactionType } from "../types";
+import type { PostRef, Reaction, ReactionType } from "../types";
 import { CommentIcon, ThumbIcon } from "./icons";
 import ReactionsModal from "./ReactionsModal";
 
 interface Props {
-  postId: string;
+  post: PostRef;
   commentCount: number;
   commentsOpen: boolean;
   onToggleComments: () => void;
@@ -18,7 +18,8 @@ const iconBtn = {
   padding: "6px 8px", margin: 0, color: "#65676b", fontSize: 15, cursor: "pointer", borderRadius: 8,
 } as const;
 
-export default function ReactionBar({ postId, commentCount, commentsOpen, onToggleComments }: Props) {
+export default function ReactionBar({ post, commentCount, commentsOpen, onToggleComments }: Props) {
+  const postId = post.id;
   const { user } = useAuth();
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -55,7 +56,7 @@ export default function ReactionBar({ postId, commentCount, commentsOpen, onTogg
   const choose = async (type: ReactionType) => {
     setPickerOpen(false);
     if (mine?.type === type) await removeReaction(postId, user!.uid);
-    else await setReaction(postId, user!, type);
+    else await setReaction(post, user!, type);
   };
 
   const quickClick = async () => {
@@ -65,7 +66,7 @@ export default function ReactionBar({ postId, commentCount, commentsOpen, onTogg
     }
     // Toque rápido: si ya reaccionó la quita; si no, pone "me gusta"
     if (mine) await removeReaction(postId, user!.uid);
-    else await setReaction(postId, user!, "like");
+    else await setReaction(post, user!, "like");
   };
 
   const schedule = (open: boolean, ms: number) => {

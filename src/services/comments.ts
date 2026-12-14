@@ -3,26 +3,30 @@ import {
   updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
-import type { AppUser, Comment } from "../types";
+import type { AppUser, Comment, PostRef } from "../types";
+import { notifyComment } from "./notifications";
 
 const col = (postId: string) => collection(db, "posts", postId, "comments");
 
-// parentId = null → comentario; parentId = id de un comentario → respuesta
-export const addComment = (
-  postId: string,
+// parent = null → comentario; parent = comentario → respuesta
+export async function addComment(
+  post: PostRef,
   user: AppUser,
   text: string,
-  parentId: string | null = null
-) =>
-  addDoc(col(postId), {
+  parent: Comment | null = null
+) {
+  const ref = await addDoc(col(post.id), {
     text,
-    parentId,
+    parentId: parent?.id ?? null,
     authorId: user.uid,
     authorName: user.name,
     authorPhoto: user.photoURL,
     isAdmin: user.role === "admin",
     createdAt: Timestamp.now(),
   });
+  await notifyComment(post, user, text, parent);
+  return ref;
+}
 
 export const updateComment = (postId: string, id: string, text: string) =>
   updateDoc(doc(db, "posts", postId, "comments", id), { text });

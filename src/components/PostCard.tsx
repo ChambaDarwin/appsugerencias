@@ -33,6 +33,16 @@ export default function PostCard({ post }: { post: Post }) {
 
   useEffect(() => subscribeComments(post.id, setComments), [post.id]);
 
+  // Al tocar una notificación se abre el post (y sus comentarios si corresponde)
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const d = (e as CustomEvent<{ postId: string; comments: boolean }>).detail;
+      if (d.postId === post.id && d.comments) setShowComments(true);
+    };
+    window.addEventListener("escalon:open-post", onOpen);
+    return () => window.removeEventListener("escalon:open-post", onOpen);
+  }, [post.id]);
+
   useEffect(() => {
     const close = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
@@ -77,6 +87,7 @@ export default function PostCard({ post }: { post: Post }) {
 
   return (
     <article
+      id={`post-${post.id}`}
       style={{
         background: "#fff", borderRadius: 12, margin: "16px 0", overflow: "hidden",
         border: post.isAdmin ? "2px solid #2563eb" : "1px solid #ddd",
@@ -180,12 +191,12 @@ export default function PostCard({ post }: { post: Post }) {
       {/* Me gusta / comentar */}
       <div style={{ padding: "0 12px 10px" }}>
         <ReactionBar
-          postId={post.id}
+          post={post}
           commentCount={comments.length}
           commentsOpen={showComments}
           onToggleComments={() => setShowComments((s) => !s)}
         />
-        {showComments && <Comments postId={post.id} items={comments} />}
+        {showComments && <Comments post={post} items={comments} />}
       </div>
     </article>
   );

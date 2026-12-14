@@ -1,45 +1,179 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  collection, doc, onSnapshot, query, serverTimestamp, Timestamp, updateDoc, where,
-} from "firebase/firestore";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "../lib/firebase";
-import type { AppUser } from "../types";
+import { REACTION_ICON } from "../lib/reactions";
+import {
+  deleteNotifications, markAllNotificationsRead, subscribeMyNotifications,
+} from "../services/notifications";
+import { subscribePosts } from "../services/posts";
+import type { AppNotification, AppUser, Post, ReactionType } from "../types";
 
-const canNotify = () => "Notification" in window;
+export interface NotificationItem {
+  key: string;
+  type: "reaction" | "comment" | "reply" | "post";
+  fromName: string;
+  fromPhoto: string;
+  fromIsAdmin: boolean;
+  postId: string;
+  reactionType?: ReactionType;
+  preview?: string;
+  read: boolean;
+  createdAtMs: number;
+}
 
-export function useNotifications(user: AppUser) {
-  const [count, setCount] = useState(0);
-  const first = useRef(true);
+/* ---------- Avisos del navegador / sistema ---------- */
+let swReg: ServiceWorkerRegistration | null = null;
 
-  useEffect(() => {
-    first.current = true;
-    if (canNotify() && Notification.permission === "default") {
-      Notification.requestPermission();
+async function getRegistration() {
+  if (!("serviceWorker" in navigator)) return null;
+  try {
+    swReg ??= await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+    return swReg;
+  } catch {
+    return null;
+  }
+}
+
+async function showSystemNotification(title: string, body: string) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  const options = { body, icon: `${import.meta.env.BASE_URL}favicon.svg` };
+  const reg = await getRegistration();
+  if (reg) {
+    try {
+      await reg.showNotification(title, options);
+      return;
+    } catch {
+      /* se intenta el método clásico */
     }
-    const since = user.lastSeenAt ?? Timestamp.fromMillis(0);
-    const q = query(collection(db, "posts"), where("createdAt", ">", since));
+  }
+  try {
+    new Notification(title, options);
+  } catch {
+    /* el navegador no lo permite */
+  }
+}
 
-    return onSnapshot(q, (snap) => {
-      const fresh = snap.docs.filter((d) => d.data().authorId !== user.uid);
-      setCount(fresh.length);
+function personalText(n: AppNotification): { title: string; body: string } {
+  const who = n.fromIsAdmin ? `${n.fromName} (ADMIN)` : n.fromName;
+  if (n.type === "reaction") {
+    const icon = n.reactionType ? REACTION_ICON[n.reactionType] : "";
+    return { title: `${who} reaccionó ${icon}`, body: "a tu publicación" };
+  }
+  if (n.type === "reply") return { title: `${who} respondió a tu comentario`, body: n.preview ?? "" };
+  return { title: `${who} comentó tu publicación`, body: n.preview ?? "" };
+}
 
-      if (!first.current && canNotify() && Notification.permission === "granted") {
-        snap.docChanges().forEach((ch) => {
-          if (ch.type === "added" && ch.doc.data().authorId !== user.uid) {
-            const d = ch.doc.data();
-            new Notification(
-              d.isAdmin ? "Aviso del Consorcio Escalón" : "Nueva publicación en Escalón",
-              { body: String(d.body ?? d.title ?? "").slice(0, 100) }
-            );
-          }
+/* ---------- Hook principal ---------- */
+export function useNotifications(user: AppUser) {
+  const [personal, setPersonal] = useState<AppNotification[]>([]);
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [permission, setPermission] = useState<NotificationPermission>(
+    typeof Notification === "undefined" ? "denied" : Notification.permission
+  );
+  const supported = typeof Notification !== "undefined";
+
+  const firstPersonal = useRef(true);
+  const knownPosts = useRef<Set<string> | null>(null);
+  const lastSeenMs = user.lastSeenAt?.toMillis() ?? 0;
+
+  // Avisos personales: reacciones, comentarios y respuestas
+  useEffect(() => {
+    firstPersonal.current = true;
+    return subscribeMyNotifications(user.uid, (all, added) => {
+      if (!firstPersonal.current) {
+        added.forEach((n) => {
+          const t = personalText(n);
+          showSystemNotification(t.title, t.body);
         });
       }
-      first.current = false;
+      firstPersonal.current = false;
+      setPersonal(all);
     });
-  }, [user.uid, user.lastSeenAt]);
+  }, [user.uid]);
 
-  const markAllSeen = () =>
-    updateDoc(doc(db, "users", user.uid), { lastSeenAt: serverTimestamp() });
+  // Publicaciones nuevas de otras personas (incluye los avisos del admin)
+  useEffect(() => {
+    knownPosts.current = null;
+    return subscribePosts((list) => {
+      if (knownPosts.current) {
+        list
+          .filter((p) => !knownPosts.current!.has(p.id) && p.authorId !== user.uid)
+          .forEach((p) =>
+            showSystemNotification(
+              p.isAdmin ? "📢 Aviso del Consorcio Escalón" : `${p.authorName} hizo una publicación`,
+              (p.body ?? "").slice(0, 100)
+            )
+          );
+      }
+      knownPosts.current = new Set(list.map((p) => p.id));
+      setPosts(list);
+    });
+  }, [user.uid]);
 
-  return { count, markAllSeen };
+  // Limpieza: borra mis avisos vencidos o de publicaciones que ya no existen
+  useEffect(() => {
+    if (!posts) return;
+    const ids = new Set(posts.map((p) => p.id));
+    const now = Date.now();
+    const dead = personal.filter(
+      (n) =>
+        n.expiresAt.toMillis() <= now ||
+        (!ids.has(n.postId) && n.createdAt.toMillis() < now - 60_000)
+    );
+    if (dead.length) deleteNotifications(dead.map((n) => n.id)).catch(() => {});
+  }, [personal, posts]);
+
+  const items = useMemo<NotificationItem[]>(() => {
+    const now = Date.now();
+    const ids = posts ? new Set(posts.map((p) => p.id)) : null;
+
+    const fromPersonal: NotificationItem[] = personal
+      .filter((n) => n.expiresAt.toMillis() > now && (!ids || ids.has(n.postId)))
+      .map((n) => ({
+        key: n.id,
+        type: n.type,
+        fromName: n.fromName,
+        fromPhoto: n.fromPhoto,
+        fromIsAdmin: n.fromIsAdmin,
+        postId: n.postId,
+        reactionType: n.reactionType,
+        preview: n.preview,
+        read: n.read,
+        createdAtMs: n.createdAt.toMillis(),
+      }));
+
+    const fromPosts: NotificationItem[] = (posts ?? [])
+      .filter((p) => p.authorId !== user.uid && p.expiresAt.toMillis() > now)
+      .map((p) => ({
+        key: `post_${p.id}`,
+        type: "post" as const,
+        fromName: p.authorName,
+        fromPhoto: p.authorPhoto,
+        fromIsAdmin: !!p.isAdmin,
+        postId: p.id,
+        preview: (p.body ?? "").slice(0, 80),
+        read: p.createdAt.toMillis() <= lastSeenMs,
+        createdAtMs: p.createdAt.toMillis(),
+      }));
+
+    return [...fromPersonal, ...fromPosts].sort((a, b) => b.createdAtMs - a.createdAtMs);
+  }, [personal, posts, user.uid, lastSeenMs]);
+
+  const unreadCount = items.filter((i) => !i.read).length;
+
+  const markAllSeen = useCallback(async () => {
+    const unread = personal.filter((n) => !n.read).map((n) => n.id);
+    await Promise.all([
+      updateDoc(doc(db, "users", user.uid), { lastSeenAt: serverTimestamp() }),
+      markAllNotificationsRead(unread),
+    ]);
+  }, [personal, user.uid]);
+
+  const requestPermission = async () => {
+    if (!supported) return;
+    setPermission(await Notification.requestPermission());
+    getRegistration();
+  };
+
+  return { items, unreadCount, markAllSeen, permission, supported, requestPermission };
 }

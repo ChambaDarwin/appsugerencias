@@ -34,3 +34,10 @@ export const ImageIcon = ({ size = 26, color = "currentColor" }: IconProps) => (
     <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
   </svg>
 );
+
+export const BellIcon = ({ size = 26, color = "currentColor" }: IconProps) => (
+  <svg {...base(size, color)}>
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </svg>
+);

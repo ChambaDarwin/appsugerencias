@@ -2,13 +2,14 @@ import {
   collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc, Timestamp,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
-import type { AppUser, Reaction, ReactionType } from "../types";
+import type { AppUser, PostRef, Reaction, ReactionType } from "../types";
+import { notifyReaction, removeReactionNotification } from "./notifications";
 
 const col = (postId: string) => collection(db, "posts", postId, "reactions");
 
 // El id del documento es el uid: garantiza una sola reacción por usuario
-export const setReaction = (postId: string, user: AppUser, type: ReactionType) =>
-  setDoc(doc(db, "posts", postId, "reactions", user.uid), {
+export async function setReaction(post: PostRef, user: AppUser, type: ReactionType) {
+  await setDoc(doc(db, "posts", post.id, "reactions", user.uid), {
     userId: user.uid,
     type,
     userName: user.name,
@@ -16,9 +17,13 @@ export const setReaction = (postId: string, user: AppUser, type: ReactionType) =
     isAdmin: user.role === "admin",
     createdAt: Timestamp.now(),
   });
+  await notifyReaction(post, user, type);
+}
 
-export const removeReaction = (postId: string, uid: string) =>
-  deleteDoc(doc(db, "posts", postId, "reactions", uid));
+export async function removeReaction(postId: string, uid: string) {
+  await deleteDoc(doc(db, "posts", postId, "reactions", uid));
+  await removeReactionNotification(postId, uid);
+}
 
 export function subscribeReactions(postId: string, cb: (r: Reaction[]) => void) {
   const q = query(col(postId), orderBy("createdAt", "desc"));

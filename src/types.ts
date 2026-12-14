@@ -51,3 +51,24 @@ export interface Reaction {
   isAdmin: boolean;
   createdAt: Timestamp;
 }
+
+// Lo mínimo de un post que necesitan reacciones, comentarios y notificaciones
+export type PostRef = Pick<Post, "id" | "authorId" | "expiresAt">;
+
+export type NotificationType = "reaction" | "comment" | "reply";
+
+export interface AppNotification {
+  id: string;
+  toUserId: string;
+  type: NotificationType;
+  fromUserId: string;
+  fromName: string;
+  fromPhoto: string;
+  fromIsAdmin: boolean;
+  postId: string;
+  reactionType?: ReactionType;
+  preview?: string;
+  read: boolean;
+  createdAt: Timestamp;
+  expiresAt: Timestamp; // igual al del post: la notificación vence con él
+}

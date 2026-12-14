@@ -4,7 +4,7 @@ import { DEFAULT_AVATAR } from "../lib/defaults";
 import {
   addComment, deleteCommentCascade, updateComment,
 } from "../services/comments";
-import type { Comment } from "../types";
+import type { Comment, PostRef } from "../types";
 
 interface RowProps {
   postId: string;
@@ -109,7 +109,8 @@ function ReplyBox({ placeholder, onSend, onCancel }: {
   );
 }
 
-export default function Comments({ postId, items }: { postId: string; items: Comment[] }) {
+export default function Comments({ post, items }: { post: PostRef; items: Comment[] }) {
+  const postId = post.id;
   const { user } = useAuth();
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
@@ -138,7 +139,7 @@ export default function Comments({ postId, items }: { postId: string; items: Com
                 placeholder={`Responder a ${c.authorName}…`}
                 onCancel={() => setReplyingTo(null)}
                 onSend={async (text) => {
-                  await addComment(postId, user!, text, c.id);
+                  await addComment(post, user!, text, c);
                   setReplyingTo(null);
                 }}
               />
@@ -149,7 +150,7 @@ export default function Comments({ postId, items }: { postId: string; items: Com
 
       <ReplyBox
         placeholder="Escribe un comentario…"
-        onSend={async (text) => { await addComment(postId, user!, text, null); }}
+        onSend={async (text) => { await addComment(post, user!, text, null); }}
       />
     </div>
   );

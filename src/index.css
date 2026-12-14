@@ -10,3 +10,10 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .app-loading { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #65676b; }
 .app-spinner { width: 38px; height: 38px; border: 4px solid #dbe4f5; border-top-color: #1d4ed8; border-radius: 50%; animation: app-spin .8s linear infinite; }
 @keyframes app-spin { to { transform: rotate(360deg); } }
+
+/* Resalta el post al llegar desde una notificación */
+.post-flash { animation: post-flash 1.8s ease; }
+@keyframes post-flash {
+  0%, 60% { box-shadow: 0 0 0 4px rgba(37, 99, 235, .55); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
